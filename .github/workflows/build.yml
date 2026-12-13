@@ -1,0 +1,27 @@
+name: build-addon
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Загрузка заголовков ReShade
+        run: |
+          curl -L https://github.com/crosire/reshade/archive/refs/heads/main.zip -o reshade.zip
+          Expand-Archive reshade.zip -DestinationPath .
+
+      - name: Настройка MSVC x86
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Сборка DLL
+        run: cl /std:c++20 /EHsc /O2 /LD /I reshade-main\include GiData.cpp /Fe:GiData.addon32
+
+      - name: Выгрузка результата
+        uses: actions/upload-artifact@v4
+        with:
+          name: GiData.addon32
+          path: GiData.addon32
